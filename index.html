@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uttarakhand Real Estate Intelligence Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon">⛰</div>
+        <div>
+          <h1 class="brand-title">Uttarakhand Real Estate</h1>
+          <p class="brand-sub">Intelligence Dashboard · Nainital & Haldwani</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="meta-badge"><span class="dot dot-live"></span>Live Data</div>
+        <div class="meta-badge">40 Projects</div>
+        <div class="meta-badge">₹6,800 Cr+ Tracked</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== KPI STRIP ===== -->
+  <section class="kpi-strip" id="kpiStrip">
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiTotal">40</div>
+      <div class="kpi-label">Total Projects</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiInvestment">₹6,841 Cr</div>
+      <div class="kpi-label">Total Investment</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiAvgPrice">₹102 L</div>
+      <div class="kpi-label">Avg. Price (Lakh)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiUnits">5,633</div>
+      <div class="kpi-label">Total Units</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiCompleted">15</div>
+      <div class="kpi-label">Completed</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value" id="kpiActive">25</div>
+      <div class="kpi-label">Active / Planned</div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <div class="main-layout">
+
+    <!-- ===== SIDEBAR: FILTERS ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Filters</span>
+        <button class="btn-reset" id="btnReset" title="Reset all filters">✕ Reset</button>
+      </div>
+
+      <!-- City Filter -->
+      <div class="filter-group">
+        <label class="filter-label">City</label>
+        <div class="city-chips" id="cityChips">
+          <button class="chip chip-active" data-city="All">All Cities</button>
+          <button class="chip" data-city="Nainital">🏔 Nainital</button>
+          <button class="chip" data-city="Haldwani">🏙 Haldwani</button>
+        </div>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label class="filter-label">Project Status</label>
+        <div class="checkbox-group" id="statusFilter">
+          <label class="cb-label"><input type="checkbox" value="Completed" checked> Completed</label>
+          <label class="cb-label"><input type="checkbox" value="Under Construction" checked> Under Construction</label>
+          <label class="cb-label"><input type="checkbox" value="Approved" checked> Approved</label>
+        </div>
+      </div>
+
+      <!-- Project Type Filter -->
+      <div class="filter-group">
+        <label class="filter-label">Project Type</label>
+        <select class="filter-select" id="typeFilter">
+          <option value="All">All Types</option>
+          <option value="Luxury Residential">Luxury Residential</option>
+          <option value="Mid-Segment Residential">Mid-Segment Residential</option>
+          <option value="Villa">Villa</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Plotted Development">Plotted Development</option>
+          <option value="Integrated Township">Integrated Township</option>
+          <option value="Hospitality & Tourism">Hospitality & Tourism</option>
+        </select>
+      </div>
+
+      <!-- Developer Filter -->
+      <div class="filter-group">
+        <label class="filter-label">Developer</label>
+        <select class="filter-select" id="developerFilter">
+          <option value="All">All Developers</option>
+        </select>
+      </div>
+
+      <!-- Investment Range -->
+      <div class="filter-group">
+        <label class="filter-label">Investment (₹ Cr)</label>
+        <div class="range-wrap">
+          <div class="range-row">
+            <span>₹ <span id="minVal">0</span> Cr</span>
+            <span>₹ <span id="maxVal">900</span> Cr</span>
+          </div>
+          <input type="range" id="invMin" min="0" max="900" value="0" step="10" class="range-slider" />
+          <input type="range" id="invMax" min="0" max="900" value="900" step="10" class="range-slider" />
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="filter-group">
+        <label class="filter-label">Sort By</label>
+        <select class="filter-select" id="sortFilter">
+          <option value="name">Project Name</option>
+          <option value="investment-desc">Investment (High→Low)</option>
+          <option value="investment-asc">Investment (Low→High)</option>
+          <option value="units-desc">Units (Most)</option>
+          <option value="launchDate">Launch Date</option>
+        </select>
+      </div>
+
+      <!-- Compare Button -->
+      <div class="filter-group">
+        <button class="btn-compare" id="btnCompare" disabled>
+          Compare Selected (<span id="compareCount">0</span>)
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===== CONTENT AREA ===== -->
+    <main class="content">
+
+      <!-- Results Header -->
+      <div class="results-header">
+        <span class="results-count"><span id="resultCount">40</span> projects found</span>
+        <div class="view-toggle">
+          <button class="view-btn active" id="btnGrid" title="Grid view">⊞</button>
+          <button class="view-btn" id="btnTable" title="Table view">≡</button>
+        </div>
+      </div>
+
+      <!-- Project Grid -->
+      <div class="project-grid" id="projectGrid"></div>
+
+      <!-- Project Table (hidden by default) -->
+      <div class="table-wrap hidden" id="projectTableWrap">
+        <table class="project-table" id="projectTable">
+          <thead>
+            <tr>
+              <th>Compare</th>
+              <th>Project</th>
+              <th>City</th>
+              <th>Type</th>
+              <th>Developer</th>
+              <th>Investment</th>
+              <th>Units</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="projectTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ===== ANALYTICS SECTION ===== -->
+      <section class="analytics-section">
+        <h2 class="section-heading">📊 Investment Analytics</h2>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3 class="chart-title">Investment by City (₹ Cr)</h3>
+            <canvas id="cityChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Project Type Distribution</h3>
+            <canvas id="typeChart"></canvas>
+          </div>
+          <div class="chart-card chart-wide">
+            <h3 class="chart-title">Top Developers by Total Investment (₹ Cr)</h3>
+            <canvas id="devChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== INSIGHTS SECTION ===== -->
+      <section class="insights-section">
+        <h2 class="section-heading">💡 Market Insights</h2>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== COMPARE MODAL ===== -->
+  <div class="modal-overlay hidden" id="compareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Project Comparison</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== PROJECT DETAIL MODAL ===== -->
+  <div class="modal-overlay hidden" id="detailModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="detailTitle">Project Detail</h2>
+        <button class="modal-close" id="detailClose">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Uttarakhand Real Estate Intelligence Dashboard · Data is illustrative for analytics purposes · Built for GitHub Pages deployment</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
